@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+case "$1" in
+  configure|triggered)
+    /opt/gnome-3.0/libexec/g3-merge-schemas >/dev/null 2>&1 || \
+      echo "gnome-3.0-desktop: schema merge failed; run /opt/gnome-3.0/libexec/g3-merge-schemas manually" >&2
+    ;;
+esac
+exit 0

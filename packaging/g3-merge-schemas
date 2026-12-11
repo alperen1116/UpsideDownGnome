@@ -1,0 +1,53 @@
+#!/usr/bin/python3
+"""Merge system GSettings schemas with the GNOME 3.0 schemas.
+System definitions win for shared keys; keys/schemas only present in 3.0 are
+added, so both old (3.0) and modern programs find every key they expect."""
+import glob, os, shutil, subprocess, sys
+import xml.etree.ElementTree as ET
+P = '/opt/gnome-3.0'
+OLD = P + '/share/gnome-3.0-schemas'
+OUT = P + '/share/glib-2.0/schemas'
+SYS = '/usr/share/glib-2.0/schemas'
+
+def load(d):
+    trees = {}
+    for f in sorted(glob.glob(d + '/*.xml')):
+        try: trees[os.path.basename(f)] = ET.parse(f)
+        except ET.ParseError as e: print('skip', f, e, file=sys.stderr)
+    return trees
+
+old, new = load(OLD), load(SYS)
+sys_ids = {}
+for name, t in new.items():
+    for s in t.getroot().findall('schema'):
+        sys_ids[s.get('id')] = s
+sys_enums = set()
+for t in new.values():
+    for e in t.getroot():
+        if e.tag in ('enum', 'flags'): sys_enums.add(e.get('id'))
+
+shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
+extra = ET.Element('schemalist')
+enums = ET.Element('schemalist')
+for name, t in old.items():
+    for e in t.getroot():
+        if e.tag in ('enum', 'flags'):
+            if e.get('id') not in sys_enums: enums.append(e)
+        elif e.tag == 'schema':
+            sid = e.get('id')
+            if sid not in sys_ids:
+                extra.append(e); continue
+            have = {k.get('name') for k in sys_ids[sid].findall('key')} | \
+                   {c.get('name') for c in sys_ids[sid].findall('child')}
+            add = [k for k in e.findall('key') if k.get('name') not in have]
+            if add:
+                for k in add: sys_ids[sid].append(k)
+                print('legacy keys for %s: %s' % (sid, ', '.join(k.get('name') for k in add)))
+for name, t in new.items():
+    t.write(os.path.join(OUT, name), encoding='utf-8', xml_declaration=True)
+ET.ElementTree(extra).write(os.path.join(OUT, 'zz-gnome-3.0-only.gschema.xml'), encoding='utf-8', xml_declaration=True)
+ET.ElementTree(enums).write(os.path.join(OUT, '00-gnome-3.0-enums.gschema.xml'), encoding='utf-8', xml_declaration=True)
+for f in glob.glob(SYS + '/*.override') + glob.glob(OLD + '/*.override'):
+    shutil.copy(f, OUT)
+r = subprocess.run(['glib-compile-schemas', '--strict', OUT]) 
+if r.returncode: subprocess.run(['glib-compile-schemas', OUT], check=True)

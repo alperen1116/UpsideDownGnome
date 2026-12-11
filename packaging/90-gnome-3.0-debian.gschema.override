@@ -1,0 +1,10 @@
+[org.gnome.desktop.background]
+picture-uri='file:///opt/gnome-3.0/share/backgrounds/gnome-3.0.jpg'
+
+[org.gnome.desktop.interface]
+gtk-theme='Adwaita'
+icon-theme='Adwaita'
+font-name='Cantarell 11'
+
+[org.gnome.shell]
+favorite-apps=['firefox-esr.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Terminal.desktop', 'libreoffice-writer.desktop', 'org.gnome.TextEditor.desktop', 'yelp.desktop']

@@ -1,0 +1,4 @@
+GNOME components: GNU GPL v2+ / LGPL v2+ (see each project).
+SpiderMonkey 1.8.5: MPL 1.1 / GPL 2.0 / LGPL 2.1.
+Corresponding sources and patches: gnome-3.0-port-source.tar.xz, distributed
+alongside this package.

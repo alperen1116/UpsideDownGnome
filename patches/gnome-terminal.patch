@@ -1,0 +1,22 @@
+diff --git a/Makefile.am b/Makefile.am
+index 27547fd..de51bd2 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -1,4 +1,4 @@
+-SUBDIRS = src po help
++SUBDIRS = src po
+ 
+ NULL =
+ 
+diff --git a/configure.ac b/configure.ac
+index 52e5efb..c53d4d4 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -76,6 +76,7 @@ case "$with_gtk" in
+        done
+        ;;
+ esac
++GDK_TARGET=x11
+ AC_MSG_RESULT([$GDK_TARGET])
+ 
+ case "$GDK_TARGET" in

@@ -1,0 +1,152 @@
+diff --git a/configure.ac b/configure.ac
+index 715f2c3..a4a24de 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -155,23 +155,23 @@ else
+   AC_MSG_ERROR([$JS_PACKAGE >= 1.9.2 is required])
+ fi
+ 
+-AC_CHECK_LIB([mozjs], [JS_GetStringBytes], AC_DEFINE([HAVE_JS_GETSTRINGBYTES], [1], [Define if we still have JS_GetStringBytes]),, [$JS_LIBS])
+-AC_CHECK_LIB([mozjs], [JS_GetFunctionName], AC_DEFINE([HAVE_JS_GETFUNCTIONNAME], [1], [Define if we still have JS_GetFunctionName]),, [$JS_LIBS])
+-AC_CHECK_LIB([mozjs], [JS_GetStringChars], AC_DEFINE([HAVE_JS_GETSTRINGCHARS], [1], [Define if we still have JS_GetStringChars]),, [$JS_LIBS])
+-AC_CHECK_LIB([mozjs], [JS_StrictPropertyStub], AC_DEFINE([HAVE_JS_STRICTPROPERTYSTUB], [1], [Define if we have JS_StrictPropertyStub]),, [$JS_LIBS])
+-AC_CHECK_LIB([mozjs], [JS_GetGlobalForScopeChain], AC_DEFINE([HAVE_JS_GETGLOBALFORSCOPECHAIN], [1], [Define if we have JS_GetGlobalForScopeChain]),, [$JS_LIBS])
++AC_CHECK_LIB([mozjs185], [JS_GetStringBytes], AC_DEFINE([HAVE_JS_GETSTRINGBYTES], [1], [Define if we still have JS_GetStringBytes]),, [$JS_LIBS])
++AC_CHECK_LIB([mozjs185], [JS_GetFunctionName], AC_DEFINE([HAVE_JS_GETFUNCTIONNAME], [1], [Define if we still have JS_GetFunctionName]),, [$JS_LIBS])
++AC_CHECK_LIB([mozjs185], [JS_GetStringChars], AC_DEFINE([HAVE_JS_GETSTRINGCHARS], [1], [Define if we still have JS_GetStringChars]),, [$JS_LIBS])
++AC_CHECK_LIB([mozjs185], [JS_StrictPropertyStub], AC_DEFINE([HAVE_JS_STRICTPROPERTYSTUB], [1], [Define if we have JS_StrictPropertyStub]),, [$JS_LIBS])
++AC_CHECK_LIB([mozjs185], [JS_GetGlobalForScopeChain], AC_DEFINE([HAVE_JS_GETGLOBALFORSCOPECHAIN], [1], [Define if we have JS_GetGlobalForScopeChain]),, [$JS_LIBS])
+ 
+ AC_MSG_CHECKING([for mozilla-js >= 2 ])
+ if `$PKG_CONFIG --exists $JS_PACKAGE '>=' 2`; then
+   AC_MSG_RESULT([yes])
+   AC_DEFINE(HAVE_MOZJS_2, [1], [Define if mozilla-js is at least 2])
+-  AC_CHECK_LIB([mozjs], [JS_FreezeObject], AC_DEFINE([HAVE_JS_FREEZEOBJECT], [1], [Define if we have JS_FreezeObject]),
++  AC_CHECK_LIB([mozjs185], [JS_FreezeObject], AC_DEFINE([HAVE_JS_FREEZEOBJECT], [1], [Define if we have JS_FreezeObject]),
+               , [$JS_LIBS])
+-  AC_CHECK_LIB([mozjs], [JS_IsScriptFrame], AC_DEFINE([HAVE_JS_ISSCRIPTFRAME], [1], [Define if we have JS_IsScriptFrame]),
++  AC_CHECK_LIB([mozjs185], [JS_IsScriptFrame], AC_DEFINE([HAVE_JS_ISSCRIPTFRAME], [1], [Define if we have JS_IsScriptFrame]),
+               , [$JS_LIBS])
+-  AC_CHECK_LIB([mozjs], [JS_EndPC], AC_DEFINE([HAVE_JS_ENDPC], [1], [Define if we have JS_EndPC]),
++  AC_CHECK_LIB([mozjs185], [JS_EndPC], AC_DEFINE([HAVE_JS_ENDPC], [1], [Define if we have JS_EndPC]),
+               , [$JS_LIBS])
+-  AC_CHECK_LIB([mozjs], [JS_NewCompartmentAndGlobalObject],
++  AC_CHECK_LIB([mozjs185], [JS_NewCompartmentAndGlobalObject],
+               AC_DEFINE([HAVE_JS_NEWCOMPARTMENTANDGLOBALOBJECT], [1], [Define if we have JS_NewCompartmentAndGlobalObject]),
+               , [$JS_LIBS])
+ 
+diff --git a/gi/arg.c b/gi/arg.c
+index f4cda1a..e1721d4 100644
+--- a/gi/arg.c
++++ b/gi/arg.c
+@@ -590,6 +590,7 @@ gjs_array_to_array(JSContext   *context,
+ 
+     switch (element_type) {
+     case GI_TYPE_TAG_UTF8:
++    case GI_TYPE_TAG_FILENAME:
+         return gjs_array_to_strv (context, array_value, length, arr_p);
+     case GI_TYPE_TAG_UINT8:
+         return gjs_array_to_intarray
+@@ -1881,7 +1882,7 @@ gjs_value_from_g_argument (JSContext  *context,
+ 
+                 param_tag = g_type_info_get_tag((GITypeInfo*) param_info);
+ 
+-                if (param_tag == GI_TYPE_TAG_UTF8) {
++                if (param_tag == GI_TYPE_TAG_UTF8 || param_tag == GI_TYPE_TAG_FILENAME) {
+                     result = gjs_array_from_strv(context,
+                                                  value_p,
+                                                  arg->v_pointer);
+diff --git a/gi/boxed.c b/gi/boxed.c
+index 268d629..319ea46 100644
+--- a/gi/boxed.c
++++ b/gi/boxed.c
+@@ -122,7 +122,7 @@ boxed_new_resolve(JSContext *context,
+             method_name = g_base_info_get_name( (GIBaseInfo*) method_info);
+ 
+             /* we do not define deprecated methods in the prototype */
+-            if (g_base_info_is_deprecated( (GIBaseInfo*) method_info)) {
++            if (0 && g_base_info_is_deprecated( (GIBaseInfo*) method_info)) {
+                 gjs_debug(GJS_DEBUG_GBOXED,
+                           "Ignoring definition of deprecated method %s in prototype %s.%s",
+                           method_name,
+@@ -1092,7 +1092,6 @@ struct_is_simple(GIStructInfo *info)
+                 case GI_INFO_TYPE_INTERFACE:
+                 case GI_INFO_TYPE_FUNCTION:
+                 case GI_INFO_TYPE_CONSTANT:
+-                case GI_INFO_TYPE_ERROR_DOMAIN:
+                 case GI_INFO_TYPE_VALUE:
+                 case GI_INFO_TYPE_SIGNAL:
+                 case GI_INFO_TYPE_PROPERTY:
+diff --git a/gi/object.c b/gi/object.c
+index e059228..20f4e82 100644
+--- a/gi/object.c
++++ b/gi/object.c
+@@ -350,7 +350,7 @@ object_instance_new_resolve(JSContext *context,
+             method_name = g_base_info_get_name( (GIBaseInfo*) method_info);
+ 
+             /* we do not define deprecated methods in the prototype */
+-            if (g_base_info_is_deprecated( (GIBaseInfo*) method_info)) {
++            if (0 && g_base_info_is_deprecated( (GIBaseInfo*) method_info)) {
+                 gjs_debug(GJS_DEBUG_GOBJECT,
+                           "Ignoring definition of deprecated method %s in prototype for %s (%s.%s)",
+                           method_name,
+diff --git a/gi/repo.c b/gi/repo.c
+index a17ed4c..dbd71e9 100644
+--- a/gi/repo.c
++++ b/gi/repo.c
+@@ -581,7 +581,6 @@ gjs_info_type_name(GIInfoType type)
+         return "INTERFACE";
+     case GI_INFO_TYPE_CONSTANT:
+         return "CONSTANT";
+-    case GI_INFO_TYPE_ERROR_DOMAIN:
+         return "ERROR_DOMAIN";
+     case GI_INFO_TYPE_UNION:
+         return "UNION";
+diff --git a/gi/union.c b/gi/union.c
+index 0e78e8e..235fcd0 100644
+--- a/gi/union.c
++++ b/gi/union.c
+@@ -107,7 +107,7 @@ union_new_resolve(JSContext *context,
+             method_name = g_base_info_get_name( (GIBaseInfo*) method_info);
+ 
+             /* we do not define deprecated methods in the prototype */
+-            if (g_base_info_is_deprecated( (GIBaseInfo*) method_info)) {
++            if (0 && g_base_info_is_deprecated( (GIBaseInfo*) method_info)) {
+                 gjs_debug(GJS_DEBUG_GBOXED,
+                           "Ignoring definition of deprecated method %s in prototype %s.%s",
+                           method_name,
+diff --git a/gjs/console.c b/gjs/console.c
+index 1d0b10f..b9f09b2 100644
+--- a/gjs/console.c
++++ b/gjs/console.c
+@@ -52,7 +52,7 @@ main(int argc, char **argv)
+     int code;
+     const char *source_js_version;
+ 
+-    g_thread_init(NULL);
++    /* g_thread_init removed */;
+ 
+     context = g_option_context_new(NULL);
+ 
+diff --git a/modules/console.c b/modules/console.c
+index 49f891b..1681996 100644
+--- a/modules/console.c
++++ b/modules/console.c
+@@ -161,7 +161,7 @@ gjs_console_interact(JSContext *context,
+ {
+     JSObject *object = JS_THIS_OBJECT(context, vp);
+     gboolean eof = FALSE;
+-    JSScript *script = NULL;
++    JSObject *script = NULL;
+     jsval result;
+     JSString *str;
+     GString *buffer = NULL;
+@@ -220,7 +220,7 @@ gjs_console_interact(JSContext *context,
+ 
+  next:
+         if (script)
+-            JS_DestroyScript(context, script);
++            /* script object is GC managed in mozjs185 */
+         g_string_free(buffer, TRUE);
+     } while (!eof);
+ 

@@ -1,0 +1,141 @@
+diff --git a/configure.ac b/configure.ac
+index 8373720..d96b064 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -142,7 +142,7 @@ PKG_CHECK_EXISTS(libedataserverui-3.0,
+                   LIBEDATASERVERUI_MIN_VERSION=$LIBEDATASERVERUI3_MIN_VERSION],
+                  [EDS_API=1.2
+                   LIBEDATASERVERUI_MIN_VERSION=$LIBEDATASERVERUI2_MIN_VERSION])
+-PKG_CHECK_MODULES(CALENDAR_SERVER, libecal-1.2 >= $LIBECAL_MIN_VERSION libedataserver-1.2 >= $LIBEDATASERVER_MIN_VERSION libedataserverui-$EDS_API >= $LIBEDATASERVERUI_MIN_VERSION gio-2.0)
++dnl calendar server disabled (no e-d-s 3.0)
+ AC_SUBST(CALENDAR_SERVER_CFLAGS)
+ AC_SUBST(CALENDAR_SERVER_LIBS)
+ 
+diff --git a/js/ui/statusMenu.js b/js/ui/statusMenu.js
+index 760d0bc..26e3698 100644
+--- a/js/ui/statusMenu.js
++++ b/js/ui/statusMenu.js
+@@ -97,7 +97,7 @@ StatusMenuButton.prototype = {
+         this._updateLogout();
+         this._updateLockScreen();
+ 
+-        this._upClient.connect('notify::can-suspend', Lang.bind(this, this._updateSuspendOrPowerOff));
++        // UPower 0.99+: can-suspend removed, logind is used instead
+     },
+ 
+     _onDestroy: function() {
+@@ -150,7 +150,7 @@ StatusMenuButton.prototype = {
+     },
+ 
+     _updateSuspendOrPowerOff: function() {
+-        this._haveSuspend = this._upClient.get_can_suspend();
++        this._haveSuspend = GLib.find_program_in_path('systemctl') != null;
+ 
+         if (!this._suspendOrPowerOffItem)
+             return;
+@@ -272,7 +272,7 @@ StatusMenuButton.prototype = {
+         if (this._haveSuspend &&
+             this._suspendOrPowerOffItem.state == PopupMenu.PopupAlternatingMenuItemState.DEFAULT) {
+             this._screenSaverProxy.LockRemote(Lang.bind(this, function() {
+-                this._upClient.suspend_sync(null);
++                Util.spawn(['systemctl', 'suspend']);
+             }));
+         } else {
+             this._session.ShutdownRemote();
+diff --git a/src/Makefile.am b/src/Makefile.am
+index 31ff58b..3465126 100644
+--- a/src/Makefile.am
++++ b/src/Makefile.am
+@@ -61,7 +61,7 @@ include Makefile-gdmuser.am
+ include Makefile-st.am
+ include Makefile-tray.am
+ include Makefile-gvc.am
+-include Makefile-calendar-server.am
++# calendar server disabled
+ 
+ gnome_shell_cflags =				\
+ 	$(GNOME_SHELL_CFLAGS)			\
+diff --git a/src/gdmuser/gdm-user-manager.c b/src/gdmuser/gdm-user-manager.c
+index eba9da1..c89cbfb 100644
+--- a/src/gdmuser/gdm-user-manager.c
++++ b/src/gdmuser/gdm-user-manager.c
+@@ -1135,7 +1135,7 @@ find_user_in_accounts_service (GdmUserManager                 *manager,
+         g_debug ("GdmUserManager: Looking for user %s in accounts service",
+                  request->username);
+ 
+-        g_assert (manager->priv->accounts_proxy != NULL);
++        if (manager->priv->accounts_proxy == NULL) return;
+ 
+         call = dbus_g_proxy_begin_call (manager->priv->accounts_proxy,
+                                         "FindUserByName",
+@@ -2564,7 +2564,7 @@ load_users_manually (GdmUserManager *manager)
+ static void
+ load_users (GdmUserManager *manager)
+ {
+-        g_assert (manager->priv->accounts_proxy != NULL);
++        if (manager->priv->accounts_proxy == NULL) return;
+         g_debug ("GdmUserManager: calling 'ListCachedUsers'");
+ 
+         dbus_g_proxy_begin_call (manager->priv->accounts_proxy,
+diff --git a/src/gnome-shell-plugin.c b/src/gnome-shell-plugin.c
+index 1b2ccf6..972fcdb 100644
+--- a/src/gnome-shell-plugin.c
++++ b/src/gnome-shell-plugin.c
+@@ -24,6 +24,8 @@
+  */
+ 
+ #include "config.h"
++#include <GL/gl.h>
++#include <GL/glext.h>
+ 
+ #include <stdlib.h>
+ #include <string.h>
+diff --git a/src/run-js-test.c b/src/run-js-test.c
+index 27cd400..5c195f4 100644
+--- a/src/run-js-test.c
++++ b/src/run-js-test.c
+@@ -70,7 +70,7 @@ main(int argc, char **argv)
+   gsize len;
+   int code;
+ 
+-  g_thread_init (NULL);
++  /* g_thread_init removed */;
+ 
+   gtk_init (&argc, &argv);
+ 
+diff --git a/src/shell-recorder.c b/src/shell-recorder.c
+index 6f3a6ea..7c51cc4 100644
+--- a/src/shell-recorder.c
++++ b/src/shell-recorder.c
+@@ -1,6 +1,8 @@
+ /* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+ 
+ #include "config.h"
++#include <GL/gl.h>
++#include <GL/glext.h>
+ 
+ #include <fcntl.h>
+ #include <math.h>
+diff --git a/src/st/st-theme-node-drawing.c b/src/st/st-theme-node-drawing.c
+index b47032d..2fb0408 100644
+--- a/src/st/st-theme-node-drawing.c
++++ b/src/st/st-theme-node-drawing.c
+@@ -1,3 +1,5 @@
++#include <GL/gl.h>
++#include <GL/glext.h>
+ /* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+ /*
+  * st-theme-node-drawing.c: Code to draw themed elements
+diff --git a/src/test-recorder.c b/src/test-recorder.c
+index 655c887..6516796 100644
+--- a/src/test-recorder.c
++++ b/src/test-recorder.c
+@@ -29,7 +29,7 @@ int main (int argc, char **argv)
+   ClutterAnimation *animation;
+   ClutterColor red, green, blue;
+ 
+-  g_thread_init (NULL);
++  /* g_thread_init removed */;
+   gst_init (&argc, &argv);
+   if (clutter_init (&argc, &argv) != CLUTTER_INIT_SUCCESS)
+     return 1;

@@ -1,0 +1,12 @@
+gjs 6111d99e28a3bb0b695de5c5861ba880e55f9776 grafted, HEAD, tag: GJS_0_7_14
+gnome-desktop 8d4acc36b14445754fc0794701fa9921cf977b7e grafted, HEAD, tag: 3.0.2
+gnome-menus 582b78f2d085130fb63537c8e7b1120ff77c9979 grafted, HEAD, tag: 3.0.1
+gnome-session b33ad6e4b1976f004237d51d70c383cf580730fd grafted, HEAD, tag: 3.0.1
+gnome-settings-daemon 0f4fe83c0c62966e37c4e5cb4c97895c9b4e6c57 grafted, HEAD, tag: GNOME_SETTINGS_DAEMON_3_0_2
+gnome-shell 73f79912648427094fd750b0259eb5cc6a162b1f grafted, HEAD, tag: 3.0.2
+gsettings-desktop-schemas ea578075e7551bad009eec02dae96068c2bbb963 grafted, HEAD, tag: 3.0.1
+mutter 31e6cdf345c87eb8c28ca4b82c69d693963605bf grafted, HEAD, tag: 3.0.2
+vte 56def42f554720a8d91da1aee32c66cbeef406e2 grafted, HEAD, tag: 0.28.0
+gnome-terminal 54f6c5dee2a273d571d294c977ae1a1571386358 grafted, HEAD, tag: 3.0.0
+gnome-icon-theme bf075a3f5c652748f5d1fef9aa49e18db373b483 grafted, HEAD, tag: GNOME_ICON_THEME_3_0_0
+nautilus 25997eafdb95525a6ed526c6e6b929e44f4160f0 grafted, HEAD, tag: 3.0.2

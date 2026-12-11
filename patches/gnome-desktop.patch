@@ -1,0 +1,10 @@
+diff --git a/Makefile.am b/Makefile.am
+index 8a80847..a47dedf 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -1,4 +1,4 @@
+-SUBDIRS = libgnome-desktop docs po
++SUBDIRS = libgnome-desktop docs po 
+ 
+ if DESKTOP_DOCS_ENABLED
+ SUBDIRS += desktop-docs

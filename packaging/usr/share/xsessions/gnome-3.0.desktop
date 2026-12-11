@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=GNOME 3.0 (2011, X11)
+Name[tr]=GNOME 3.0 (2011, X11)
+Comment=The original GNOME 3.0 desktop with GNOME Shell 3.0
+Comment[tr]=GNOME Shell 3.0 ile orijinal GNOME 3.0 masaüstü
+Exec=/opt/gnome-3.0/bin/gnome-3.0-session
+TryExec=/opt/gnome-3.0/bin/gnome-3.0-session
+Type=Application
+DesktopNames=GNOME

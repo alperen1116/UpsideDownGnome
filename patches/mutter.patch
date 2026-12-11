@@ -1,0 +1,86 @@
+diff --git a/src/compositor/meta-background-actor.c b/src/compositor/meta-background-actor.c
+index 7af8d62..d607267 100644
+--- a/src/compositor/meta-background-actor.c
++++ b/src/compositor/meta-background-actor.c
+@@ -29,6 +29,7 @@
+ #include <cogl/cogl-texture-pixmap-x11.h>
+ 
+ #include <X11/Xatom.h>
++#include <X11/Xutil.h>
+ 
+ #include "cogl-utils.h"
+ #include "compositor-private.h"
+@@ -352,7 +353,31 @@ meta_background_actor_update (MetaBackgroundActor *self)
+       CoglHandle texture;
+ 
+       meta_error_trap_push (display);
+-      texture = cogl_texture_pixmap_x11_new (root_pixmap_id, FALSE);
++      /* Modern cogl's texture-from-pixmap crashes with the 3.0 code path;
++       * copy the root pixmap into an ordinary texture instead. */
++      texture = COGL_INVALID_HANDLE;
++      {
++        Display *xdpy = meta_display_get_xdisplay (display);
++        Window r; int px, py; unsigned int pw, ph, pbw, pdepth;
++        if (XGetGeometry (xdpy, root_pixmap_id, &r, &px, &py, &pw, &ph, &pbw, &pdepth))
++          {
++            XImage *img = XGetImage (xdpy, root_pixmap_id, 0, 0, pw, ph, AllPlanes, ZPixmap);
++            if (img != NULL && img->bits_per_pixel == 32)
++              {
++                unsigned int ix, iy;
++                for (iy = 0; iy < ph; iy++)
++                  for (ix = 0; ix < pw; ix++)
++                    ((guchar *) img->data)[iy * img->bytes_per_line + ix * 4 + 3] = 0xff;
++                texture = cogl_texture_new_from_data (pw, ph, COGL_TEXTURE_NO_SLICING,
++                                                      COGL_PIXEL_FORMAT_BGRA_8888_PRE,
++                                                      COGL_PIXEL_FORMAT_ANY,
++                                                      img->bytes_per_line,
++                                                      (guchar *) img->data);
++              }
++            if (img != NULL)
++              XDestroyImage (img);
++          }
++      }
+       meta_error_trap_pop (display);
+ 
+       if (texture != COGL_INVALID_HANDLE)
+diff --git a/src/compositor/meta-shaped-texture.c b/src/compositor/meta-shaped-texture.c
+index 273dfd3..de86544 100644
+--- a/src/compositor/meta-shaped-texture.c
++++ b/src/compositor/meta-shaped-texture.c
+@@ -24,6 +24,8 @@
+  */
+ 
+ #include <config.h>
++#include <GL/gl.h>
++#include <GL/glext.h>
+ 
+ #include "meta-shaped-texture.h"
+ #include "meta-texture-tower.h"
+diff --git a/src/compositor/meta-texture-tower.c b/src/compositor/meta-texture-tower.c
+index 97ef601..1b10d4d 100644
+--- a/src/compositor/meta-texture-tower.c
++++ b/src/compositor/meta-texture-tower.c
+@@ -213,6 +213,10 @@ meta_texture_tower_update_area (MetaTextureTower *tower,
+ 
+   g_return_if_fail (tower != NULL);
+ 
++  /* modern cogl crashes on NULL handles that cogl 1.6 tolerated */
++  if (tower->textures[0] == COGL_INVALID_HANDLE)
++    return;
++
+   texture_width = cogl_texture_get_width (tower->textures[0]);
+   texture_height = cogl_texture_get_height (tower->textures[0]);
+ 
+diff --git a/src/compositor/meta-window-group.c b/src/compositor/meta-window-group.c
+index 857eab0..0eb6a93 100644
+--- a/src/compositor/meta-window-group.c
++++ b/src/compositor/meta-window-group.c
+@@ -1,6 +1,8 @@
+ /* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
+ 
+ #include <config.h>
++#include <GL/gl.h>
++#include <GL/glext.h>
+ 
+ #define _ISOC99_SOURCE /* for roundf */
+ #include <math.h>

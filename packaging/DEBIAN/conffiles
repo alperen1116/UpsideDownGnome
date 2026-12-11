@@ -1,0 +1,7 @@
+/opt/gnome-3.0/etc/xdg/menus/applications.menu
+/opt/gnome-3.0/etc/xdg/autostart/gnome-settings-daemon.desktop
+/opt/gnome-3.0/etc/xdg/autostart/gsettings-data-convert.desktop
+/opt/gnome-3.0/etc/dbus-1/system.d/org.gnome.SettingsDaemon.DateTimeMechanism.conf
+/opt/gnome-3.0/etc/gconf/schemas/mutter.schemas
+/opt/gnome-3.0/etc/gconf/schemas/gnome-shell.schemas
+/opt/gnome-3.0/etc/gconf/2/path

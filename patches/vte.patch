@@ -1,0 +1,18 @@
+diff --git a/src/vteseq.c b/src/vteseq.c
+index 3fff7e8..931bff7 100644
+--- a/src/vteseq.c
++++ b/src/vteseq.c
+@@ -3293,11 +3293,11 @@ vte_sequence_handler_change_cursor_color (VteTerminal *terminal, GValueArray *pa
+ #define VTE_SEQUENCE_HANDLER(name) name
+ 
+ static const struct vteseq_2_struct *
+-vteseq_2_lookup (register const char *str, register unsigned int len);
++vteseq_2_lookup (register const char *str, register size_t len);
+ #include"vteseq-2.c"
+ 
+ static const struct vteseq_n_struct *
+-vteseq_n_lookup (register const char *str, register unsigned int len);
++vteseq_n_lookup (register const char *str, register size_t len);
+ #include"vteseq-n.c"
+ 
+ #undef VTE_SEQUENCE_HANDLER

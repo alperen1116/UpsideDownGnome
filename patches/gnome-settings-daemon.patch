@@ -1,0 +1,39 @@
+diff --git a/gnome-settings-daemon/main.c b/gnome-settings-daemon/main.c
+index 306d9da..b6b3995 100644
+--- a/gnome-settings-daemon/main.c
++++ b/gnome-settings-daemon/main.c
+@@ -345,7 +345,7 @@ main (int argc, char *argv[])
+         manager = NULL;
+ 
+         if (!g_thread_supported ()) {
+-                g_thread_init (NULL);
++                /* g_thread_init removed */;
+         }
+ 
+         gnome_settings_profile_start (NULL);
+diff --git a/plugins/datetime/gsd-datetime-mechanism-main.c b/plugins/datetime/gsd-datetime-mechanism-main.c
+index b1f580a..4dec39c 100644
+--- a/plugins/datetime/gsd-datetime-mechanism-main.c
++++ b/plugins/datetime/gsd-datetime-mechanism-main.c
+@@ -131,7 +131,7 @@ main (int argc, char **argv)
+         ret = 1;
+ 
+         if (! g_thread_supported ()) {
+-                g_thread_init (NULL);
++                /* g_thread_init removed */;
+         }
+         dbus_g_thread_init ();
+         g_type_init ();
+diff --git a/plugins/smartcard/gsd-smartcard-manager.c b/plugins/smartcard/gsd-smartcard-manager.c
+index fe3e68a..4316264 100644
+--- a/plugins/smartcard/gsd-smartcard-manager.c
++++ b/plugins/smartcard/gsd-smartcard-manager.c
+@@ -361,7 +361,7 @@ gsd_smartcard_manager_init (GsdSmartcardManager *manager)
+                                        (GDestroyNotify) g_object_unref);
+ 
+         if (!g_thread_supported ()) {
+-                g_thread_init (NULL);
++                /* g_thread_init removed */;
+         }
+ 
+ }

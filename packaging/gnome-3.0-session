@@ -1,0 +1,33 @@
+#!/bin/sh
+# GNOME 3.0 (2011) session launcher for modern Debian (X11 only)
+P=/opt/gnome-3.0
+export PATH="$P/bin:$PATH"
+export XDG_DATA_DIRS="$P/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+export XDG_CONFIG_DIRS="$P/etc/xdg"
+export XDG_MENU_PREFIX=gnome-
+export XDG_CURRENT_DESKTOP=GNOME
+export XDG_SESSION_DESKTOP=gnome-3.0
+export DESKTOP_SESSION=gnome-3.0
+export GSETTINGS_SCHEMA_DIR="$P/share/glib-2.0/schemas"
+export GI_TYPELIB_PATH="$P/lib/girepository-1.0:$P/lib/gnome-shell:$P/lib/mutter"
+export GCONF_DEFAULT_SOURCE_PATH="$P/etc/gconf/2/path"
+export CLUTTER_BACKEND=x11
+# mutter 3.0 grabs the pointer with core X events; Clutter 1.26 must not use XI2
+export CLUTTER_DISABLE_XINPUT=1
+export GDK_BACKEND=x11
+export GNOME_SHELL_SESSION_MODE=user
+unset WAYLAND_DISPLAY
+# Rebuild the merged schema cache if the system schemas changed
+if [ ! -e "$GSETTINGS_SCHEMA_DIR/gschemas.compiled" ] || \
+   [ /usr/share/glib-2.0/schemas -nt "$GSETTINGS_SCHEMA_DIR/gschemas.compiled" ]; then
+    echo "gnome-3.0: system schemas newer than merged cache; run 'sudo $P/libexec/g3-merge-schemas'" >&2
+fi
+# Private session bus so the 3.0 D-Bus services (GConf etc.) are activatable
+if [ -z "$G3_IN_BUS" ]; then
+    export G3_IN_BUS=1
+    unset DBUS_SESSION_BUS_ADDRESS
+    exec dbus-run-session -- "$0" "$@"
+fi
+# The systemd --user environment must know the new bus and display
+dbus-update-activation-environment --all 2>/dev/null
+exec "$P/bin/gnome-session" --session=gnome "$@"
